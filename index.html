@@ -1,0 +1,1742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <title>Personal Finance Tracker</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap');
+        
+        * {
+            font-family: 'Lora', 'Crimson Text', Georgia, serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f1e8 0%, #e8dfd0 100%);
+        }
+        
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-25px);
+            }
+        }
+        .animate-bounce {
+            animation: bounce 1s infinite;
+        }
+        
+        /* Wabi-sabi inspired elements */
+        .wabi-card {
+            background: linear-gradient(135deg, #faf8f3 0%, #f0ebe0 100%);
+            box-shadow: 0 4px 6px rgba(101, 84, 63, 0.1), 0 1px 3px rgba(101, 84, 63, 0.08);
+        }
+        
+        .wabi-card:hover {
+            box-shadow: 0 10px 15px rgba(101, 84, 63, 0.15), 0 4px 6px rgba(101, 84, 63, 0.1);
+        }
+        
+        .text-primary {
+            color: #65543f;
+        }
+        
+        .text-secondary {
+            color: #8b7355;
+        }
+        
+        .bg-primary {
+            background-color: #65543f;
+        }
+        
+        .bg-secondary {
+            background-color: #8b7355;
+        }
+        
+        input, select {
+            background: #faf8f3;
+        }
+        
+        input:focus, select:focus {
+            background: #ffffff;
+        }
+        
+        /* Mobile optimizations */
+        @media (max-width: 768px) {
+            body {
+                padding: 0;
+                font-size: 14px;
+            }
+            
+            /* Dramatically different text sizes on mobile */
+            .text-8xl {
+                font-size: 4rem;
+            }
+            
+            .text-5xl {
+                font-size: 2rem;
+            }
+            
+            .text-4xl {
+                font-size: 1.75rem;
+            }
+            
+            .text-3xl {
+                font-size: 1.5rem;
+            }
+            
+            .text-2xl {
+                font-size: 1.25rem;
+            }
+            
+            .text-xl {
+                font-size: 1.125rem;
+            }
+            
+            .text-lg {
+                font-size: 1rem;
+            }
+            
+            /* Compact mobile padding */
+            .p-8 {
+                padding: 1rem !important;
+            }
+            
+            .p-6 {
+                padding: 0.75rem !important;
+            }
+            
+            .p-4 {
+                padding: 0.5rem !important;
+            }
+            
+            /* Tighter spacing for cards on mobile */
+            .gap-6 {
+                gap: 0.75rem !important;
+            }
+            
+            .gap-8 {
+                gap: 0.75rem !important;
+            }
+            
+            .gap-4 {
+                gap: 0.5rem !important;
+            }
+            
+            /* Mobile-specific margins */
+            .mb-8 {
+                margin-bottom: 1rem !important;
+            }
+            
+            .mb-6 {
+                margin-bottom: 0.75rem !important;
+            }
+            
+            .mb-4 {
+                margin-bottom: 0.5rem !important;
+            }
+            
+            /* Prevent text size adjustment on mobile */
+            body {
+                -webkit-text-size-adjust: 100%;
+                text-size-adjust: 100%;
+            }
+            
+            /* Larger tap targets for mobile */
+            button, input, select {
+                min-height: 48px;
+                font-size: 16px; /* Prevents iOS zoom on input focus */
+            }
+            
+            /* Mobile-friendly inputs */
+            input[type="number"],
+            input[type="text"],
+            input[type="date"],
+            select {
+                font-size: 16px !important;
+                padding: 12px !important;
+            }
+            
+            /* Make tables scrollable on mobile */
+            .overflow-x-auto {
+                -webkit-overflow-scrolling: touch;
+            }
+            
+            /* Compact table text on mobile */
+            table {
+                font-size: 0.875rem;
+            }
+            
+            table th,
+            table td {
+                padding: 0.5rem !important;
+            }
+            
+            /* Better tab navigation on mobile */
+            .flex-1 {
+                font-size: 0.875rem;
+                padding: 0.75rem 0.5rem !important;
+            }
+            
+            /* Hide icons on mobile tabs, show only emoji */
+            .hidden.sm\\:inline {
+                display: none !important;
+            }
+            
+            .sm\\:hidden {
+                display: inline !important;
+            }
+            
+            /* Stack grids vertically on mobile */
+            .grid {
+                grid-template-columns: 1fr !important;
+            }
+            
+            /* Mobile cards with less padding */
+            .rounded-xl {
+                border-radius: 0.75rem;
+            }
+            
+            /* Better mobile header */
+            .wabi-card {
+                border-radius: 0.5rem !important;
+            }
+        }
+        
+        /* Extra small devices (phones in portrait) */
+        @media (max-width: 480px) {
+            body {
+                font-size: 13px;
+            }
+            
+            .text-8xl {
+                font-size: 3rem;
+            }
+            
+            .text-5xl {
+                font-size: 1.75rem;
+            }
+            
+            .text-4xl {
+                font-size: 1.5rem;
+            }
+            
+            .text-3xl {
+                font-size: 1.25rem;
+            }
+            
+            .text-2xl {
+                font-size: 1.125rem;
+            }
+            
+            /* Force all grids to single column */
+            .grid-cols-2, 
+            .grid-cols-3, 
+            .grid-cols-4,
+            .sm\\:grid-cols-2,
+            .md\\:grid-cols-2,
+            .md\\:grid-cols-3,
+            .lg\\:grid-cols-3,
+            .lg\\:grid-cols-4 {
+                grid-template-columns: 1fr !important;
+            }
+            
+            /* Even more compact spacing */
+            .p-8, .p-6, .p-4 {
+                padding: 0.75rem !important;
+            }
+            
+            /* Smaller rounded corners on small screens */
+            .rounded-3xl,
+            .rounded-2xl,
+            .rounded-xl {
+                border-radius: 0.5rem !important;
+            }
+            
+            /* Tab buttons more compact */
+            .flex-1 {
+                font-size: 1.5rem !important; /* Just emojis, make them bigger */
+                padding: 0.75rem 0.25rem !important;
+            }
+        }
+        
+        /* Tablet devices (landscape phones and small tablets) */
+        @media (min-width: 481px) and (max-width: 768px) {
+            .grid.grid-cols-1.sm\\:grid-cols-2 {
+                grid-template-columns: repeat(2, 1fr) !important;
+            }
+        }
+        
+        /* Tablet devices (iPad, etc) */
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .grid-cols-4,
+            .lg\\:grid-cols-4 {
+                grid-template-columns: repeat(2, 1fr) !important;
+            }
+            
+            .grid.lg\\:grid-cols-3 {
+                grid-template-columns: repeat(2, 1fr) !important;
+            }
+        }
+        
+        /* Smooth scrolling */
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        /* Better touch interaction */
+        button, a {
+            -webkit-tap-highlight-color: rgba(139, 115, 85, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyCjSA1V88t0-dT8xBo0IZFjmqNcMdgCN8M",
+            authDomain: "finance-2960e.firebaseapp.com",
+            databaseURL: "https://finance-2960e-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "finance-2960e",
+            storageBucket: "finance-2960e.firebasestorage.app",
+            messagingSenderId: "353715334763",
+            appId: "1:353715334763:web:709928d34ff525dcf28b2e"
+        };
+
+        // Initialize Firebase
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+        const database = firebase.database();
+
+        function FinanceTracker() {
+            // State for loading
+            const [isLoading, setIsLoading] = useState(true);
+            
+            const [activeTab, setActiveTab] = useState('dashboard');
+            const [monthlyBudget, setMonthlyBudget] = useState(5000);
+            const [yearlyInvestmentTarget, setYearlyInvestmentTarget] = useState(20000);
+            const [yearlySavingsTarget, setYearlySavingsTarget] = useState(30000);
+            
+            const [transactions, setTransactions] = useState([]);
+            const [newTransaction, setNewTransaction] = useState({
+                date: new Date().toISOString().split('T')[0],
+                type: 'income',
+                category: 'Salary',
+                amount: '',
+                description: ''
+            });
+
+            // Get personalized greeting based on time
+            const getGreeting = () => {
+                const hour = new Date().getHours();
+                if (hour >= 5 && hour < 12) return "Good morning";
+                if (hour >= 12 && hour < 17) return "Good afternoon";
+                if (hour >= 17 && hour < 21) return "Good evening";
+                return "Good night";
+            };
+
+            // Financial wisdom that rotates every 3 hours
+            const financialWisdom = [
+                "A budget is telling your money where to go instead of wondering where it went.",
+                "The best time to plant a tree was 20 years ago. The second best time is now.",
+                "Don't save what is left after spending; spend what is left after saving.",
+                "Wealth is not about having a lot of money; it's about having a lot of options.",
+                "The habit of saving is itself an education; it fosters every virtue.",
+                "Compound interest is the eighth wonder of the world.",
+                "An investment in knowledge pays the best interest.",
+                "Price is what you pay. Value is what you get."
+            ];
+
+            const getFinancialWisdom = () => {
+                const now = new Date();
+                const threeHourBlock = Math.floor(now.getHours() / 3);
+                const dayOfYear = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
+                const index = (dayOfYear + threeHourBlock) % financialWisdom.length;
+                return financialWisdom[index];
+            };
+
+            // Load data from Firebase on mount
+            useEffect(() => {
+                const loadData = async () => {
+                    try {
+                        const snapshot = await database.ref('financeData').once('value');
+                        const data = snapshot.val();
+                        
+                        if (data) {
+                            setTransactions(data.transactions || []);
+                            setInstallments(data.installments || []);
+                            setBankAccounts(data.bankAccounts || []);
+                            setTravelFund(data.travelFund || { amount: 0, platform: '', target: 0 });
+                            setEmergencySavings(data.emergencySavings || { amount: 0, platform: '', target: 0 });
+                            setMonthlyBudget(data.monthlyBudget || 5000);
+                            setYearlyInvestmentTarget(data.yearlyInvestmentTarget || 20000);
+                            setYearlySavingsTarget(data.yearlySavingsTarget || 30000);
+                            setPreviousMonthRollover(data.previousMonthRollover || 0);
+                        }
+                    } catch (error) {
+                        console.error('Error loading data:', error);
+                    } finally {
+                        setIsLoading(false);
+                    }
+                };
+
+                loadData();
+
+                // Set up real-time listeners for live updates
+                const dataRef = database.ref('financeData');
+                
+                dataRef.on('value', (snapshot) => {
+                    const data = snapshot.val();
+                    if (data && !isLoading) {
+                        setTransactions(data.transactions || []);
+                        setInstallments(data.installments || []);
+                        setBankAccounts(data.bankAccounts || []);
+                        setTravelFund(data.travelFund || { amount: 0, platform: '', target: 0 });
+                        setEmergencySavings(data.emergencySavings || { amount: 0, platform: '', target: 0 });
+                        setMonthlyBudget(data.monthlyBudget || 5000);
+                        setYearlyInvestmentTarget(data.yearlyInvestmentTarget || 20000);
+                        setYearlySavingsTarget(data.yearlySavingsTarget || 30000);
+                        setPreviousMonthRollover(data.previousMonthRollover || 0);
+                    }
+                });
+
+                // Cleanup listener on unmount
+                return () => dataRef.off();
+            }, []);
+
+            // Save data to Firebase whenever it changes
+            useEffect(() => {
+                if (!isLoading && transactions.length >= 0) {
+                    database.ref('financeData/transactions').set(transactions);
+                }
+            }, [transactions, isLoading]);
+
+            useEffect(() => {
+                if (!isLoading && installments.length >= 0) {
+                    database.ref('financeData/installments').set(installments);
+                }
+            }, [installments, isLoading]);
+
+            useEffect(() => {
+                if (!isLoading && bankAccounts.length >= 0) {
+                    database.ref('financeData/bankAccounts').set(bankAccounts);
+                }
+            }, [bankAccounts, isLoading]);
+
+            useEffect(() => {
+                if (!isLoading) {
+                    database.ref('financeData/travelFund').set(travelFund);
+                }
+            }, [travelFund, isLoading]);
+
+            useEffect(() => {
+                if (!isLoading) {
+                    database.ref('financeData/emergencySavings').set(emergencySavings);
+                }
+            }, [emergencySavings, isLoading]);
+
+            useEffect(() => {
+                if (!isLoading) {
+                    database.ref('financeData/monthlyBudget').set(monthlyBudget);
+                }
+            }, [monthlyBudget, isLoading]);
+
+            useEffect(() => {
+                if (!isLoading) {
+                    database.ref('financeData/yearlyInvestmentTarget').set(yearlyInvestmentTarget);
+                }
+            }, [yearlyInvestmentTarget, isLoading]);
+
+            useEffect(() => {
+                if (!isLoading) {
+                    database.ref('financeData/yearlySavingsTarget').set(yearlySavingsTarget);
+                }
+            }, [yearlySavingsTarget, isLoading]);
+
+            useEffect(() => {
+                if (!isLoading) {
+                    database.ref('financeData/previousMonthRollover').set(previousMonthRollover);
+                }
+            }, [previousMonthRollover, isLoading]);
+
+            // Installments tracking
+            const [installments, setInstallments] = useState([]);
+            const [newInstallment, setNewInstallment] = useState({
+                name: '',
+                totalAmount: '',
+                monthlyPayment: '',
+                startDate: new Date().toISOString().split('T')[0],
+                endDate: '',
+                category: 'Installments'
+            });
+
+            // Bank accounts tracking
+            const [bankAccounts, setBankAccounts] = useState([]);
+            const [newBankAccount, setNewBankAccount] = useState({
+                name: '',
+                balance: '',
+                type: 'checking'
+            });
+
+            // Savings goals
+            const [travelFund, setTravelFund] = useState({
+                amount: 0,
+                platform: '',
+                target: 0
+            });
+            const [emergencySavings, setEmergencySavings] = useState({
+                amount: 0,
+                platform: '',
+                target: 0
+            });
+
+            // Rollover from previous month
+            const [previousMonthRollover, setPreviousMonthRollover] = useState(0);
+
+            const incomeCategories = ['Salary', 'Side Hustles'];
+            
+            const expenseCategories = [
+                'F&B Self',
+                'F&B with Yugo',
+                'F&B with Family',
+                'F&B with Friends',
+                'Shopping Self',
+                'Shopping with Yugo',
+                'Shopping with Family',
+                'Shopping with Friends',
+                'Transport',
+                "Mum's",
+                'Transport with Yugo',
+                'Company Reimbursement',
+                'Rent',
+                'Utilities',
+                "Dad's things",
+                'Installments'
+            ];
+
+            const savingsCategories = ['Travel Fund', 'Emergency Savings', 'General Savings'];
+            const investmentCategories = ['Investment'];
+
+            const getCurrentMonth = () => {
+                const now = new Date();
+                return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            };
+
+            const getCurrentYear = () => {
+                return new Date().getFullYear();
+            };
+
+            const filterByMonth = (trans) => {
+                const currentMonth = getCurrentMonth();
+                return trans.filter(t => t.date.startsWith(currentMonth));
+            };
+
+            const filterByYear = (trans) => {
+                const currentYear = getCurrentYear();
+                return trans.filter(t => t.date.startsWith(currentYear.toString()));
+            };
+
+            const calculateTotals = () => {
+                const monthlyTrans = filterByMonth(transactions);
+                const yearlyTrans = filterByYear(transactions);
+
+                const monthlyIncome = monthlyTrans
+                    .filter(t => t.type === 'income')
+                    .reduce((sum, t) => sum + parseFloat(t.amount), 0);
+
+                const monthlyExpenses = monthlyTrans
+                    .filter(t => t.type === 'expense')
+                    .reduce((sum, t) => sum + parseFloat(t.amount), 0);
+
+                const monthlySavings = monthlyTrans
+                    .filter(t => t.type === 'savings')
+                    .reduce((sum, t) => sum + parseFloat(t.amount), 0);
+
+                const monthlyInvestment = monthlyTrans
+                    .filter(t => t.type === 'investment')
+                    .reduce((sum, t) => sum + parseFloat(t.amount), 0);
+
+                const yearlySavings = yearlyTrans
+                    .filter(t => t.type === 'savings')
+                    .reduce((sum, t) => sum + parseFloat(t.amount), 0);
+
+                const yearlyInvestment = yearlyTrans
+                    .filter(t => t.type === 'investment')
+                    .reduce((sum, t) => sum + parseFloat(t.amount), 0);
+
+                // Track travel fund and emergency savings separately
+                const travelFundTransactions = yearlyTrans
+                    .filter(t => t.type === 'savings' && t.category === 'Travel Fund')
+                    .reduce((sum, t) => sum + parseFloat(t.amount), 0);
+
+                const emergencySavingsTransactions = yearlyTrans
+                    .filter(t => t.type === 'savings' && t.category === 'Emergency Savings')
+                    .reduce((sum, t) => sum + parseFloat(t.amount), 0);
+
+                return {
+                    monthlyIncome,
+                    monthlyExpenses,
+                    monthlySavings,
+                    monthlyInvestment,
+                    yearlySavings,
+                    yearlyInvestment,
+                    travelFundFromTransactions: travelFundTransactions,
+                    emergencySavingsFromTransactions: emergencySavingsTransactions
+                };
+            };
+
+            const addTransaction = () => {
+                if (!newTransaction.amount || parseFloat(newTransaction.amount) <= 0) {
+                    alert('Please enter a valid amount');
+                    return;
+                }
+
+                setTransactions([...transactions, { ...newTransaction, id: Date.now() }]);
+                setNewTransaction({
+                    date: new Date().toISOString().split('T')[0],
+                    type: 'income',
+                    category: 'Salary',
+                    amount: '',
+                    description: ''
+                });
+            };
+
+            const deleteTransaction = (id) => {
+                setTransactions(transactions.filter(t => t.id !== id));
+            };
+
+            // Installment functions
+            const addInstallment = () => {
+                if (!newInstallment.name || !newInstallment.totalAmount || !newInstallment.monthlyPayment || !newInstallment.endDate) {
+                    alert('Please fill in all installment fields');
+                    return;
+                }
+
+                const totalAmount = parseFloat(newInstallment.totalAmount);
+                const monthlyPayment = parseFloat(newInstallment.monthlyPayment);
+                
+                if (totalAmount <= 0 || monthlyPayment <= 0) {
+                    alert('Please enter valid amounts');
+                    return;
+                }
+
+                setInstallments([...installments, { ...newInstallment, id: Date.now(), paidAmount: 0 }]);
+                setNewInstallment({
+                    name: '',
+                    totalAmount: '',
+                    monthlyPayment: '',
+                    startDate: new Date().toISOString().split('T')[0],
+                    endDate: '',
+                    category: 'Installments'
+                });
+            };
+
+            const deleteInstallment = (id) => {
+                setInstallments(installments.filter(i => i.id !== id));
+            };
+
+            const calculateInstallmentProgress = (installment) => {
+                const start = new Date(installment.startDate);
+                const end = new Date(installment.endDate);
+                const now = new Date();
+                
+                const totalMonths = Math.ceil((end - start) / (1000 * 60 * 60 * 24 * 30));
+                const elapsedMonths = Math.ceil((now - start) / (1000 * 60 * 60 * 24 * 30));
+                const remainingMonths = Math.max(0, totalMonths - elapsedMonths);
+                
+                const totalAmount = parseFloat(installment.totalAmount);
+                const monthlyPayment = parseFloat(installment.monthlyPayment);
+                const expectedPaid = Math.min(elapsedMonths * monthlyPayment, totalAmount);
+                const percentComplete = (expectedPaid / totalAmount) * 100;
+                
+                return {
+                    totalMonths,
+                    elapsedMonths,
+                    remainingMonths,
+                    percentComplete: Math.min(percentComplete, 100),
+                    expectedPaid,
+                    remainingAmount: Math.max(0, totalAmount - expectedPaid)
+                };
+            };
+
+            // Bank account functions
+            const addBankAccount = () => {
+                if (!newBankAccount.name || !newBankAccount.balance) {
+                    alert('Please fill in all bank account fields');
+                    return;
+                }
+
+                if (parseFloat(newBankAccount.balance) < 0) {
+                    alert('Please enter a valid balance');
+                    return;
+                }
+
+                setBankAccounts([...bankAccounts, { ...newBankAccount, id: Date.now() }]);
+                setNewBankAccount({
+                    name: '',
+                    balance: '',
+                    type: 'checking'
+                });
+            };
+
+            const deleteBankAccount = (id) => {
+                setBankAccounts(bankAccounts.filter(b => b.id !== id));
+            };
+
+            const updateBankBalance = (id, newBalance) => {
+                const updatedAccounts = bankAccounts.map(b => 
+                    b.id === id ? { ...b, balance: String(newBalance) } : b
+                );
+                setBankAccounts(updatedAccounts);
+            };
+
+            const getTotalBankBalance = () => {
+                return bankAccounts.reduce((sum, account) => sum + parseFloat(account.balance), 0);
+            };
+
+            const totals = calculateTotals();
+            const adjustedBudget = monthlyBudget + previousMonthRollover;
+            const expensesPercent = adjustedBudget > 0 ? (totals.monthlyExpenses / adjustedBudget) * 100 : 0;
+            const savingsPercent = yearlySavingsTarget > 0 ? (totals.yearlySavings / yearlySavingsTarget) * 100 : 0;
+            const investmentPercent = yearlyInvestmentTarget > 0 ? (totals.yearlyInvestment / yearlyInvestmentTarget) * 100 : 0;
+
+            // Piglet mood and quotes
+            const getPigletMood = () => {
+                const avgProgress = (savingsPercent + investmentPercent) / 2;
+                
+                if (expensesPercent > 100) {
+                    return {
+                        mood: 'worried',
+                        face: '😰',
+                        quote: "Oink! We're spending too much!",
+                        color: 'text-red-500',
+                        bounce: false
+                    };
+                } else if (expensesPercent > 80) {
+                    return {
+                        mood: 'concerned',
+                        face: '😟',
+                        quote: "Let's be careful with spending...",
+                        color: 'text-orange-500',
+                        bounce: false
+                    };
+                } else if (avgProgress >= 75) {
+                    return {
+                        mood: 'excited',
+                        face: '🐷✨',
+                        quote: "Oink oink! You're doing amazing!",
+                        color: 'text-green-500',
+                        bounce: true
+                    };
+                } else if (avgProgress >= 50) {
+                    return {
+                        mood: 'happy',
+                        face: '🐷',
+                        quote: "Great job! Keep saving!",
+                        color: 'text-blue-500',
+                        bounce: true
+                    };
+                } else if (avgProgress >= 25) {
+                    return {
+                        mood: 'neutral',
+                        face: '🐷',
+                        quote: "Let's fill up the piggy bank!",
+                        color: 'text-indigo-500',
+                        bounce: false
+                    };
+                } else {
+                    return {
+                        mood: 'hopeful',
+                        face: '🐷',
+                        quote: "Every penny counts! Let's start!",
+                        color: 'text-purple-500',
+                        bounce: false
+                    };
+                }
+            };
+
+            const pigletState = getPigletMood();
+
+            // Show loading screen while data loads
+            if (isLoading) {
+                return (
+                    <div className="min-h-screen flex items-center justify-center" style={{ background: 'linear-gradient(135deg, #f5f1e8 0%, #e8dfd0 100%)' }}>
+                        <div className="text-center">
+                            <div className="text-8xl mb-4 animate-bounce">🐷</div>
+                            <h2 className="text-3xl font-bold text-primary mb-2">Loading your finances...</h2>
+                            <p className="text-secondary">Syncing across all your devices</p>
+                        </div>
+                    </div>
+                );
+            }
+
+            // Icons as SVG components
+            const PlusCircle = () => (
+                <svg className="inline-block w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="16"></line>
+                    <line x1="8" y1="12" x2="16" y2="12"></line>
+                </svg>
+            );
+
+            const PieChart = () => (
+                <svg className="inline-block w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path>
+                    <path d="M22 12A10 10 0 0 0 12 2v10z"></path>
+                </svg>
+            );
+
+            const Target = () => (
+                <svg className="inline-block w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <circle cx="12" cy="12" r="6"></circle>
+                    <circle cx="12" cy="12" r="2"></circle>
+                </svg>
+            );
+
+            const TrendingUp = () => (
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                    <polyline points="17 6 23 6 23 12"></polyline>
+                </svg>
+            );
+
+            const TrendingDown = () => (
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <polyline points="23 18 13.5 8.5 8.5 13.5 1 6"></polyline>
+                    <polyline points="17 18 23 18 23 12"></polyline>
+                </svg>
+            );
+
+            const Save = () => (
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                    <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                    <polyline points="7 3 7 8 15 8"></polyline>
+                </svg>
+            );
+
+            const DollarSign = () => (
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <line x1="12" y1="1" x2="12" y2="23"></line>
+                    <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                </svg>
+            );
+
+            return (
+                <div className="min-h-screen p-2 sm:p-4 md:p-6" style={{ background: 'linear-gradient(135deg, #f5f1e8 0%, #e8dfd0 100%)' }}>
+                    <div className="max-w-7xl mx-auto">
+                        <div className="wabi-card rounded-xl sm:rounded-2xl md:rounded-3xl shadow-2xl overflow-hidden" style={{ border: '2px solid #d4c4b0' }}>
+                            {/* Header */}
+                            <div className="p-4 sm:p-6 md:p-8 text-primary" style={{ background: 'linear-gradient(135deg, #d4c4b0 0%, #c9b89a 100%)' }}>
+                                <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-2" style={{ fontFamily: "'Crimson Text', serif", color: '#4a3f2f' }}>
+                                    {getGreeting()}, Earn
+                                </h1>
+                                <p className="text-base sm:text-lg italic opacity-80" style={{ color: '#65543f', fontFamily: "'Lora', serif" }}>
+                                    "{getFinancialWisdom()}"
+                                </p>
+                            </div>
+
+                            {/* Tab Navigation */}
+                            <div className="flex border-b overflow-x-auto" style={{ borderColor: '#d4c4b0' }}>
+                                <button
+                                    onClick={() => setActiveTab('dashboard')}
+                                    className={`flex-1 px-3 sm:px-4 md:px-6 py-3 md:py-4 font-semibold transition-colors text-sm sm:text-base ${
+                                        activeTab === 'dashboard'
+                                            ? 'text-primary border-b-2'
+                                            : 'text-secondary hover:bg-opacity-50'
+                                    }`}
+                                    style={activeTab === 'dashboard' ? { 
+                                        background: 'linear-gradient(135deg, #faf8f3 0%, #f0ebe0 100%)',
+                                        borderBottomColor: '#8b7355'
+                                    } : {
+                                        background: '#f5f1e8'
+                                    }}
+                                >
+                                    <span className="hidden sm:inline"><PieChart /> Dashboard</span>
+                                    <span className="sm:hidden">📊</span>
+                                </button>
+                                <button
+                                    onClick={() => setActiveTab('input')}
+                                    className={`flex-1 px-3 sm:px-4 md:px-6 py-3 md:py-4 font-semibold transition-colors text-sm sm:text-base ${
+                                        activeTab === 'input'
+                                            ? 'text-primary border-b-2'
+                                            : 'text-secondary hover:bg-opacity-50'
+                                    }`}
+                                    style={activeTab === 'input' ? { 
+                                        background: 'linear-gradient(135deg, #faf8f3 0%, #f0ebe0 100%)',
+                                        borderBottomColor: '#8b7355'
+                                    } : {
+                                        background: '#f5f1e8'
+                                    }}
+                                >
+                                    <span className="hidden sm:inline"><PlusCircle /> Add</span>
+                                    <span className="sm:hidden">➕</span>
+                                </button>
+                                <button
+                                    onClick={() => setActiveTab('banks')}
+                                    className={`flex-1 px-3 sm:px-4 md:px-6 py-3 md:py-4 font-semibold transition-colors text-sm sm:text-base ${
+                                        activeTab === 'banks'
+                                            ? 'text-primary border-b-2'
+                                            : 'text-secondary hover:bg-opacity-50'
+                                    }`}
+                                    style={activeTab === 'banks' ? { 
+                                        background: 'linear-gradient(135deg, #faf8f3 0%, #f0ebe0 100%)',
+                                        borderBottomColor: '#8b7355'
+                                    } : {
+                                        background: '#f5f1e8'
+                                    }}
+                                >
+                                    <span className="hidden sm:inline"><DollarSign /> Banks</span>
+                                    <span className="sm:hidden">🏦</span>
+                                </button>
+                                <button
+                                    onClick={() => setActiveTab('settings')}
+                                    className={`flex-1 px-3 sm:px-4 md:px-6 py-3 md:py-4 font-semibold transition-colors text-sm sm:text-base ${
+                                        activeTab === 'settings'
+                                            ? 'text-primary border-b-2'
+                                            : 'text-secondary hover:bg-opacity-50'
+                                    }`}
+                                    style={activeTab === 'settings' ? { 
+                                        background: 'linear-gradient(135deg, #faf8f3 0%, #f0ebe0 100%)',
+                                        borderBottomColor: '#8b7355'
+                                    } : {
+                                        background: '#f5f1e8'
+                                    }}
+                                >
+                                    <span className="hidden sm:inline"><Target /> Settings</span>
+                                    <span className="sm:hidden">⚙️</span>
+                                </button>
+                            </div>
+
+                            {/* Dashboard Tab */}
+                            {activeTab === 'dashboard' && (
+                                <div className="p-4 sm:p-6 md:p-8">
+                                    {/* Summary Cards */}
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-6 md:mb-8">
+                                        <div className="wabi-card p-6 rounded-xl" style={{ background: 'linear-gradient(135deg, #e8f4e8 0%, #d4e8d4 100%)', border: '1px solid #b8d4b8' }}>
+                                            <div className="flex items-center justify-between mb-2">
+                                                <span className="font-semibold" style={{ color: '#3d5a3d' }}>Monthly Income</span>
+                                                <TrendingUp />
+                                            </div>
+                                            <div className="text-3xl font-bold" style={{ color: '#2d4a2d' }}>${totals.monthlyIncome.toFixed(2)}</div>
+                                        </div>
+
+                                        <div className="wabi-card p-6 rounded-xl" style={{ background: 'linear-gradient(135deg, #f4e8e8 0%, #e8d4d4 100%)', border: '1px solid #d4b8b8' }}>
+                                            <div className="flex items-center justify-between mb-2">
+                                                <span className="font-semibold" style={{ color: '#5a3d3d' }}>Monthly Expenses</span>
+                                                <TrendingDown />
+                                            </div>
+                                            <div className="text-3xl font-bold" style={{ color: '#4a2d2d' }}>${totals.monthlyExpenses.toFixed(2)}</div>
+                                            <div className="text-sm mt-2" style={{ color: '#7a4d4d' }}>
+                                                {expensesPercent.toFixed(1)}% of budget (${adjustedBudget.toLocaleString()})
+                                            </div>
+                                            {previousMonthRollover > 0 && (
+                                                <div className="text-xs mt-1" style={{ color: '#8a5d5d' }}>
+                                                    Includes ${previousMonthRollover} rollover
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        <div className="wabi-card p-6 rounded-xl" style={{ background: 'linear-gradient(135deg, #e8f0f4 0%, #d4dce8 100%)', border: '1px solid #b8c8d4' }}>
+                                            <div className="flex items-center justify-between mb-2">
+                                                <span className="font-semibold" style={{ color: '#3d4a5a' }}>Monthly Savings</span>
+                                                <Save />
+                                            </div>
+                                            <div className="text-3xl font-bold" style={{ color: '#2d3a4a' }}>${totals.monthlySavings.toFixed(2)}</div>
+                                        </div>
+
+                                        <div className="wabi-card p-6 rounded-xl" style={{ background: 'linear-gradient(135deg, #f0e8f4 0%, #dcd4e8 100%)', border: '1px solid #c8b8d4' }}>
+                                            <div className="flex items-center justify-between mb-2">
+                                                <span className="font-semibold" style={{ color: '#4a3d5a' }}>Monthly Investment</span>
+                                                <DollarSign />
+                                            </div>
+                                            <div className="text-3xl font-bold" style={{ color: '#3a2d4a' }}>${totals.monthlyInvestment.toFixed(2)}</div>
+                                        </div>
+                                    </div>
+
+                                    {/* Piglet Motivator */}
+                                    <div className="mb-8">
+                                        <div className="wabi-card p-8 rounded-2xl text-center" style={{ background: 'linear-gradient(135deg, #f8f0f0 0%, #f0e4e0 100%)', border: '2px solid #e0c8c0' }}>
+                                            <div className="text-8xl mb-4 animate-bounce">
+                                                {pigletState.face}
+                                            </div>
+                                            <p className={`text-2xl font-bold mb-2`} style={{ color: pigletState.color === 'text-red-500' ? '#8b5a5a' : pigletState.color === 'text-orange-500' ? '#a67c52' : pigletState.color === 'text-green-500' ? '#5a7a5a' : pigletState.color === 'text-blue-500' ? '#5a6a7a' : '#7a5a6a' }}>
+                                                {pigletState.quote}
+                                            </p>
+                                            <div className="flex justify-center gap-8 mt-4 text-sm" style={{ color: '#8b7355' }}>
+                                                <div>
+                                                    <span className="font-semibold">Savings:</span> {savingsPercent.toFixed(0)}%
+                                                </div>
+                                                <div>
+                                                    <span className="font-semibold">Investment:</span> {investmentPercent.toFixed(0)}%
+                                                </div>
+                                                <div>
+                                                    <span className="font-semibold">Expense:</span> {expensesPercent.toFixed(0)}%
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Installments Tracker */}
+                                    {installments.length > 0 && (
+                                        <div className="mb-8">
+                                            <h3 className="text-2xl font-bold text-gray-800 mb-4">Active Installments ({installments.length}/10)</h3>
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                                {installments.map((installment) => {
+                                                    const progress = calculateInstallmentProgress(installment);
+                                                    return (
+                                                        <div key={installment.id} className="bg-white p-6 rounded-xl border-2 border-gray-200 hover:shadow-lg transition-shadow">
+                                                            <div className="flex justify-between items-start mb-4">
+                                                                <div>
+                                                                    <h4 className="font-bold text-lg text-gray-800">{installment.name}</h4>
+                                                                    <p className="text-sm text-gray-500">${installment.monthlyPayment}/month</p>
+                                                                </div>
+                                                                <button
+                                                                    onClick={() => deleteInstallment(installment.id)}
+                                                                    className="text-red-500 hover:text-red-700 text-sm font-semibold"
+                                                                >
+                                                                    Delete
+                                                                </button>
+                                                            </div>
+                                                            
+                                                            <div className="space-y-3">
+                                                                <div>
+                                                                    <div className="flex justify-between text-sm mb-1">
+                                                                        <span className="text-gray-600">Progress</span>
+                                                                        <span className="font-semibold text-indigo-600">{progress.percentComplete.toFixed(1)}%</span>
+                                                                    </div>
+                                                                    <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+                                                                        <div
+                                                                            className="h-3 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full transition-all"
+                                                                            style={{ width: `${progress.percentComplete}%` }}
+                                                                        />
+                                                                    </div>
+                                                                </div>
+                                                                
+                                                                <div className="grid grid-cols-2 gap-4 text-sm">
+                                                                    <div className="bg-gray-50 p-3 rounded-lg">
+                                                                        <p className="text-gray-500 mb-1">Paid</p>
+                                                                        <p className="font-bold text-gray-800">${progress.expectedPaid.toFixed(2)}</p>
+                                                                    </div>
+                                                                    <div className="bg-gray-50 p-3 rounded-lg">
+                                                                        <p className="text-gray-500 mb-1">Remaining</p>
+                                                                        <p className="font-bold text-gray-800">${progress.remainingAmount.toFixed(2)}</p>
+                                                                    </div>
+                                                                </div>
+                                                                
+                                                                <div className="flex justify-between text-sm pt-2 border-t border-gray-200">
+                                                                    <div>
+                                                                        <span className="text-gray-500">Months left:</span>
+                                                                        <span className="font-semibold text-gray-800 ml-2">{progress.remainingMonths}</span>
+                                                                    </div>
+                                                                    <div>
+                                                                        <span className="text-gray-500">Until:</span>
+                                                                        <span className="font-semibold text-gray-800 ml-2">{new Date(installment.endDate).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}</span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    );
+                                                })}
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {/* Progress Bars */}
+                                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                                        {/* Expenses vs Budget */}
+                                        <div className="wabi-card p-6 rounded-xl" style={{ border: '2px solid #d4c4b0' }}>
+                                            <h3 className="font-bold mb-4 text-primary">Monthly Expense Budget</h3>
+                                            <div className="mb-2">
+                                                <div className="flex justify-between text-sm mb-2 text-secondary">
+                                                    <span>Used: ${totals.monthlyExpenses.toFixed(2)}</span>
+                                                    <span>Budget: ${adjustedBudget.toLocaleString()}</span>
+                                                </div>
+                                                {previousMonthRollover > 0 && (
+                                                    <div className="text-xs mb-2" style={{ color: '#9a8a75' }}>
+                                                        (Base: ${monthlyBudget} + Rollover: ${previousMonthRollover})
+                                                    </div>
+                                                )}
+                                                <div className="w-full rounded-full h-4 overflow-hidden" style={{ background: '#e8dfd0' }}>
+                                                    <div
+                                                        className="h-4 rounded-full transition-all"
+                                                        style={{ 
+                                                            width: `${Math.min(expensesPercent, 100)}%`,
+                                                            background: expensesPercent > 100 ? '#a66a5a' : expensesPercent > 80 ? '#c9a875' : '#7a9a7a'
+                                                        }}
+                                                    />
+                                                </div>
+                                            </div>
+                                            <div className="text-center mt-4">
+                                                <span className="text-2xl font-bold" style={{ color: expensesPercent > 100 ? '#a66a5a' : expensesPercent > 80 ? '#c9a875' : '#7a9a7a' }}>
+                                                    {expensesPercent.toFixed(1)}%
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        {/* Savings Target */}
+                                        <div className="wabi-card p-6 rounded-xl" style={{ border: '2px solid #d4c4b0' }}>
+                                            <h3 className="font-bold mb-4 text-primary">Yearly Savings Target</h3>
+                                            <div className="mb-2">
+                                                <div className="flex justify-between text-sm mb-2 text-secondary">
+                                                    <span>Saved: ${totals.yearlySavings.toFixed(2)}</span>
+                                                    <span>Target: ${yearlySavingsTarget}</span>
+                                                </div>
+                                                <div className="w-full rounded-full h-4 overflow-hidden" style={{ background: '#e8dfd0' }}>
+                                                    <div
+                                                        className="h-4 rounded-full transition-all"
+                                                        style={{ 
+                                                            width: `${Math.min(savingsPercent, 100)}%`,
+                                                            background: '#7a8a9a'
+                                                        }}
+                                                    />
+                                                </div>
+                                            </div>
+                                            <div className="text-center mt-4">
+                                                <span className="text-2xl font-bold" style={{ color: '#7a8a9a' }}>
+                                                    {savingsPercent.toFixed(1)}%
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        {/* Investment Target */}
+                                        <div className="wabi-card p-6 rounded-xl" style={{ border: '2px solid #d4c4b0' }}>
+                                            <h3 className="font-bold mb-4 text-primary">Yearly Investment Target</h3>
+                                            <div className="mb-2">
+                                                <div className="flex justify-between text-sm mb-2 text-secondary">
+                                                    <span>Invested: ${totals.yearlyInvestment.toFixed(2)}</span>
+                                                    <span>Target: ${yearlyInvestmentTarget}</span>
+                                                </div>
+                                                <div className="w-full rounded-full h-4 overflow-hidden" style={{ background: '#e8dfd0' }}>
+                                                    <div
+                                                        className="h-4 rounded-full transition-all"
+                                                        style={{ 
+                                                            width: `${Math.min(investmentPercent, 100)}%`,
+                                                            background: '#8a7a9a'
+                                                        }}
+                                                    />
+                                                </div>
+                                            </div>
+                                            <div className="text-center mt-4">
+                                                <span className="text-2xl font-bold" style={{ color: '#8a7a9a' }}>
+                                                    {investmentPercent.toFixed(1)}%
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Recent Transactions */}
+                                    <div className="bg-white rounded-xl border-2 border-gray-200 p-6">
+                                        <h3 className="font-bold text-gray-800 mb-4 text-xl">Recent Transactions</h3>
+                                        <div className="overflow-x-auto">
+                                            <table className="w-full">
+                                                <thead>
+                                                    <tr className="border-b-2 border-gray-200">
+                                                        <th className="text-left py-3 px-4 font-semibold text-gray-700">Date</th>
+                                                        <th className="text-left py-3 px-4 font-semibold text-gray-700">Type</th>
+                                                        <th className="text-left py-3 px-4 font-semibold text-gray-700">Category</th>
+                                                        <th className="text-left py-3 px-4 font-semibold text-gray-700">Description</th>
+                                                        <th className="text-right py-3 px-4 font-semibold text-gray-700">Amount</th>
+                                                        <th className="text-center py-3 px-4 font-semibold text-gray-700">Action</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {transactions.length === 0 ? (
+                                                        <tr>
+                                                            <td colSpan="6" className="text-center py-8 text-gray-500">
+                                                                No transactions yet. Start by adding one!
+                                                            </td>
+                                                        </tr>
+                                                    ) : (
+                                                        transactions.slice().reverse().map((trans) => (
+                                                            <tr key={trans.id} className="border-b border-gray-100 hover:bg-gray-50">
+                                                                <td className="py-3 px-4">{trans.date}</td>
+                                                                <td className="py-3 px-4">
+                                                                    <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                                                                        trans.type === 'income' ? 'bg-green-100 text-green-800' :
+                                                                        trans.type === 'expense' ? 'bg-red-100 text-red-800' :
+                                                                        trans.type === 'savings' ? 'bg-blue-100 text-blue-800' :
+                                                                        'bg-purple-100 text-purple-800'
+                                                                    }`}>
+                                                                        {trans.type.charAt(0).toUpperCase() + trans.type.slice(1)}
+                                                                    </span>
+                                                                </td>
+                                                                <td className="py-3 px-4">{trans.category}</td>
+                                                                <td className="py-3 px-4 text-gray-600">{trans.description || '-'}</td>
+                                                                <td className="py-3 px-4 text-right font-semibold">
+                                                                    ${parseFloat(trans.amount).toFixed(2)}
+                                                                </td>
+                                                                <td className="py-3 px-4 text-center">
+                                                                    <button
+                                                                        onClick={() => deleteTransaction(trans.id)}
+                                                                        className="text-red-600 hover:text-red-800 font-semibold text-sm"
+                                                                    >
+                                                                        Delete
+                                                                    </button>
+                                                                </td>
+                                                            </tr>
+                                                        ))
+                                                    )}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Input Tab */}
+                            {activeTab === 'input' && (
+                                <div className="p-4 sm:p-6 md:p-8">
+                                    <div className="max-w-2xl mx-auto bg-white rounded-xl border-2 border-gray-200 p-8">
+                                        <h2 className="text-2xl font-bold text-gray-800 mb-6">Add New Transaction</h2>
+                                        
+                                        <div className="space-y-6">
+                                            <div>
+                                                <label className="block text-sm font-semibold text-gray-700 mb-2">Date</label>
+                                                <input
+                                                    type="date"
+                                                    value={newTransaction.date}
+                                                    onChange={(e) => setNewTransaction({ ...newTransaction, date: e.target.value })}
+                                                    className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none"
+                                                />
+                                            </div>
+
+                                            <div>
+                                                <label className="block text-sm font-semibold text-gray-700 mb-2">Type</label>
+                                                <select
+                                                    value={newTransaction.type}
+                                                    onChange={(e) => setNewTransaction({ 
+                                                        ...newTransaction, 
+                                                        type: e.target.value,
+                                                        category: e.target.value === 'income' ? 'Salary' : 
+                                                                 e.target.value === 'expense' ? 'F&B Self' :
+                                                                 e.target.value === 'savings' ? 'Travel Fund' : 'Investment'
+                                                    })}
+                                                    className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none"
+                                                >
+                                                    <option value="income">Income</option>
+                                                    <option value="expense">Expense</option>
+                                                    <option value="savings">Savings</option>
+                                                    <option value="investment">Investment</option>
+                                                </select>
+                                            </div>
+
+                                            <div>
+                                                <label className="block text-sm font-semibold text-gray-700 mb-2">Category</label>
+                                                <select
+                                                    value={newTransaction.category}
+                                                    onChange={(e) => setNewTransaction({ ...newTransaction, category: e.target.value })}
+                                                    className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none"
+                                                >
+                                                    {newTransaction.type === 'income' ? (
+                                                        incomeCategories.map(cat => (
+                                                            <option key={cat} value={cat}>{cat}</option>
+                                                        ))
+                                                    ) : newTransaction.type === 'expense' ? (
+                                                        expenseCategories.map(cat => (
+                                                            <option key={cat} value={cat}>{cat}</option>
+                                                        ))
+                                                    ) : newTransaction.type === 'savings' ? (
+                                                        savingsCategories.map(cat => (
+                                                            <option key={cat} value={cat}>{cat}</option>
+                                                        ))
+                                                    ) : (
+                                                        investmentCategories.map(cat => (
+                                                            <option key={cat} value={cat}>{cat}</option>
+                                                        ))
+                                                    )}
+                                                </select>
+                                            </div>
+
+                                            <div>
+                                                <label className="block text-sm font-semibold text-gray-700 mb-2">Amount ($)</label>
+                                                <input
+                                                    type="number"
+                                                    step="0.01"
+                                                    value={newTransaction.amount}
+                                                    onChange={(e) => setNewTransaction({ ...newTransaction, amount: e.target.value })}
+                                                    placeholder="0.00"
+                                                    className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none"
+                                                />
+                                            </div>
+
+                                            <div>
+                                                <label className="block text-sm font-semibold text-gray-700 mb-2">Description (Optional)</label>
+                                                <input
+                                                    type="text"
+                                                    value={newTransaction.description}
+                                                    onChange={(e) => setNewTransaction({ ...newTransaction, description: e.target.value })}
+                                                    placeholder="Add a note..."
+                                                    className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none"
+                                                />
+                                            </div>
+
+                                            <button
+                                                onClick={addTransaction}
+                                                className="w-full text-white font-bold py-4 rounded-lg transition-all shadow-lg hover:shadow-xl"
+                                                style={{ background: 'linear-gradient(135deg, #8b7355 0%, #65543f 100%)' }}
+                                            >
+                                                Add Transaction
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Bank Accounts Tab */}
+                            {activeTab === 'banks' && (
+                                <div className="p-4 sm:p-6 md:p-8">
+                                    <div className="space-y-8">
+                                        {/* Total Balance Summary */}
+                                        <div className="bg-gradient-to-r from-green-600 to-emerald-600 text-white p-8 rounded-2xl shadow-xl">
+                                            <h2 className="text-3xl font-bold mb-2">Total Available Balance</h2>
+                                            <p className="text-5xl font-bold">${getTotalBankBalance().toFixed(2)}</p>
+                                            <p className="text-green-100 mt-2">Across {bankAccounts.length} account(s)</p>
+                                        </div>
+
+                                        {/* Add New Bank Account */}
+                                        <div className="bg-white rounded-xl border-2 border-gray-200 p-8">
+                                            <h3 className="text-2xl font-bold text-gray-800 mb-6">Add Bank Account</h3>
+                                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                                <div>
+                                                    <label className="block text-sm font-semibold text-gray-700 mb-2">Bank Name</label>
+                                                    <input
+                                                        type="text"
+                                                        value={newBankAccount.name}
+                                                        onChange={(e) => setNewBankAccount({ ...newBankAccount, name: e.target.value })}
+                                                        placeholder="e.g., Chase Checking"
+                                                        className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label className="block text-sm font-semibold text-gray-700 mb-2">Current Balance ($)</label>
+                                                    <input
+                                                        type="number"
+                                                        step="0.01"
+                                                        value={newBankAccount.balance}
+                                                        onChange={(e) => setNewBankAccount({ ...newBankAccount, balance: e.target.value })}
+                                                        placeholder="0.00"
+                                                        className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label className="block text-sm font-semibold text-gray-700 mb-2">Account Type</label>
+                                                    <select
+                                                        value={newBankAccount.type}
+                                                        onChange={(e) => setNewBankAccount({ ...newBankAccount, type: e.target.value })}
+                                                        className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none"
+                                                    >
+                                                        <option value="checking">Checking</option>
+                                                        <option value="savings">Savings</option>
+                                                        <option value="credit">Credit Card</option>
+                                                        <option value="investment">Investment</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <button
+                                                onClick={addBankAccount}
+                                                className="w-full mt-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold py-4 rounded-lg hover:from-blue-700 hover:to-indigo-700 transition-all shadow-lg"
+                                            >
+                                                Add Account
+                                            </button>
+                                        </div>
+
+                                        {/* Bank Accounts List */}
+                                        <div className="bg-white rounded-xl border-2 border-gray-200 p-8">
+                                            <h3 className="text-2xl font-bold text-gray-800 mb-6">My Bank Accounts</h3>
+                                            {bankAccounts.length === 0 ? (
+                                                <p className="text-center text-gray-500 py-8">No bank accounts added yet.</p>
+                                            ) : (
+                                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                                    {bankAccounts.map((account) => (
+                                                        <div key={account.id} className="bg-gradient-to-br from-gray-50 to-gray-100 p-6 rounded-xl border-2 border-gray-200">
+                                                            <div className="flex justify-between items-start mb-4">
+                                                                <div>
+                                                                    <h4 className="font-bold text-lg text-gray-800">{account.name}</h4>
+                                                                    <span className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full">
+                                                                        {account.type.charAt(0).toUpperCase() + account.type.slice(1)}
+                                                                    </span>
+                                                                </div>
+                                                            </div>
+                                                            <div className="mb-4">
+                                                                <label className="block text-sm text-gray-600 mb-1">Balance</label>
+                                                                <input
+                                                                    type="number"
+                                                                    step="0.01"
+                                                                    value={account.balance}
+                                                                    onChange={(e) => updateBankBalance(account.id, e.target.value)}
+                                                                    className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none font-bold text-xl text-gray-800"
+                                                                />
+                                                            </div>
+                                                            <button
+                                                                onClick={() => deleteBankAccount(account.id)}
+                                                                className="w-full bg-red-500 text-white font-semibold py-2 rounded-lg hover:bg-red-600 transition-colors"
+                                                            >
+                                                                Delete Account
+                                                            </button>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        {/* Savings Goals */}
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                            {/* Travel Fund */}
+                                            <div className="bg-white rounded-xl border-2 border-blue-200 p-8">
+                                                <div className="flex items-center mb-4">
+                                                    <span className="text-4xl mr-3">✈️</span>
+                                                    <h3 className="text-2xl font-bold text-gray-800">Travel Fund</h3>
+                                                </div>
+                                                <div className="space-y-4">
+                                                    <div className="bg-blue-50 p-4 rounded-lg">
+                                                        <p className="text-sm text-gray-600 mb-1">From Transactions This Year</p>
+                                                        <p className="text-2xl font-bold text-blue-700">${totals.travelFundFromTransactions.toFixed(2)}</p>
+                                                    </div>
+                                                    <div>
+                                                        <label className="block text-sm font-semibold text-gray-700 mb-2">Manual Amount ($)</label>
+                                                        <input
+                                                            type="number"
+                                                            step="0.01"
+                                                            value={travelFund.amount}
+                                                            onChange={(e) => setTravelFund({ ...travelFund, amount: parseFloat(e.target.value) || 0 })}
+                                                            className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none"
+                                                        />
+                                                        <p className="text-xs text-gray-500 mt-1">Manually set if different from transactions</p>
+                                                    </div>
+                                                    <div>
+                                                        <label className="block text-sm font-semibold text-gray-700 mb-2">Target Amount ($)</label>
+                                                        <input
+                                                            type="number"
+                                                            step="0.01"
+                                                            value={travelFund.target}
+                                                            onChange={(e) => setTravelFund({ ...travelFund, target: parseFloat(e.target.value) || 0 })}
+                                                            className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none"
+                                                        />
+                                                    </div>
+                                                    <div>
+                                                        <label className="block text-sm font-semibold text-gray-700 mb-2">Saved At (Platform/Bank)</label>
+                                                        <input
+                                                            type="text"
+                                                            value={travelFund.platform}
+                                                            onChange={(e) => setTravelFund({ ...travelFund, platform: e.target.value })}
+                                                            placeholder="e.g., Chase Savings, Ally Bank"
+                                                            className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none"
+                                                        />
+                                                    </div>
+                                                    {travelFund.target > 0 && (
+                                                        <div>
+                                                            <div className="flex justify-between text-sm mb-2">
+                                                                <span>Progress</span>
+                                                                <span className="font-bold text-blue-600">
+                                                                    {(((travelFund.amount || totals.travelFundFromTransactions) / travelFund.target) * 100).toFixed(1)}%
+                                                                </span>
+                                                            </div>
+                                                            <div className="w-full bg-gray-200 rounded-full h-3">
+                                                                <div
+                                                                    className="h-3 bg-blue-500 rounded-full transition-all"
+                                                                    style={{ width: `${Math.min(((travelFund.amount || totals.travelFundFromTransactions) / travelFund.target) * 100, 100)}%` }}
+                                                                />
+                                                            </div>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            </div>
+
+                                            {/* Emergency Savings */}
+                                            <div className="bg-white rounded-xl border-2 border-red-200 p-8">
+                                                <div className="flex items-center mb-4">
+                                                    <span className="text-4xl mr-3">🚨</span>
+                                                    <h3 className="text-2xl font-bold text-gray-800">Emergency Savings</h3>
+                                                </div>
+                                                <div className="space-y-4">
+                                                    <div className="bg-red-50 p-4 rounded-lg">
+                                                        <p className="text-sm text-gray-600 mb-1">From Transactions This Year</p>
+                                                        <p className="text-2xl font-bold text-red-700">${totals.emergencySavingsFromTransactions.toFixed(2)}</p>
+                                                    </div>
+                                                    <div>
+                                                        <label className="block text-sm font-semibold text-gray-700 mb-2">Manual Amount ($)</label>
+                                                        <input
+                                                            type="number"
+                                                            step="0.01"
+                                                            value={emergencySavings.amount}
+                                                            onChange={(e) => setEmergencySavings({ ...emergencySavings, amount: parseFloat(e.target.value) || 0 })}
+                                                            className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-red-500 focus:outline-none"
+                                                        />
+                                                        <p className="text-xs text-gray-500 mt-1">Manually set if different from transactions</p>
+                                                    </div>
+                                                    <div>
+                                                        <label className="block text-sm font-semibold text-gray-700 mb-2">Target Amount ($)</label>
+                                                        <input
+                                                            type="number"
+                                                            step="0.01"
+                                                            value={emergencySavings.target}
+                                                            onChange={(e) => setEmergencySavings({ ...emergencySavings, target: parseFloat(e.target.value) || 0 })}
+                                                            className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-red-500 focus:outline-none"
+                                                        />
+                                                    </div>
+                                                    <div>
+                                                        <label className="block text-sm font-semibold text-gray-700 mb-2">Saved At (Platform/Bank)</label>
+                                                        <input
+                                                            type="text"
+                                                            value={emergencySavings.platform}
+                                                            onChange={(e) => setEmergencySavings({ ...emergencySavings, platform: e.target.value })}
+                                                            placeholder="e.g., Marcus by Goldman Sachs"
+                                                            className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-red-500 focus:outline-none"
+                                                        />
+                                                    </div>
+                                                    {emergencySavings.target > 0 && (
+                                                        <div>
+                                                            <div className="flex justify-between text-sm mb-2">
+                                                                <span>Progress</span>
+                                                                <span className="font-bold text-red-600">
+                                                                    {(((emergencySavings.amount || totals.emergencySavingsFromTransactions) / emergencySavings.target) * 100).toFixed(1)}%
+                                                                </span>
+                                                            </div>
+                                                            <div className="w-full bg-gray-200 rounded-full h-3">
+                                                                <div
+                                                                    className="h-3 bg-red-500 rounded-full transition-all"
+                                                                    style={{ width: `${Math.min(((emergencySavings.amount || totals.emergencySavingsFromTransactions) / emergencySavings.target) * 100, 100)}%` }}
+                                                                />
+                                                            </div>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Settings Tab */}
+                            {activeTab === 'settings' && (
+                                <div className="p-4 sm:p-6 md:p-8">
+                                    <div className="max-w-4xl mx-auto space-y-8">
+                                        {/* Budget Settings */}
+                                        <div className="bg-white rounded-xl border-2 border-gray-200 p-8">
+                                            <h2 className="text-2xl font-bold text-gray-800 mb-6">Budget & Targets Settings</h2>
+                                            
+                                            <div className="space-y-6">
+                                                <div>
+                                                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                                        Monthly Expense Budget ($)
+                                                    </label>
+                                                    <input
+                                                        type="number"
+                                                        step="100"
+                                                        value={monthlyBudget}
+                                                        onChange={(e) => setMonthlyBudget(parseFloat(e.target.value) || 0)}
+                                                        className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none"
+                                                    />
+                                                    <p className="text-sm text-gray-500 mt-2">
+                                                        Set your target monthly expense limit
+                                                    </p>
+                                                </div>
+
+                                                <div>
+                                                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                                        Rollover from Previous Month ($)
+                                                    </label>
+                                                    <input
+                                                        type="number"
+                                                        step="0.01"
+                                                        value={previousMonthRollover}
+                                                        onChange={(e) => setPreviousMonthRollover(parseFloat(e.target.value) || 0)}
+                                                        className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none"
+                                                    />
+                                                    <p className="text-sm text-gray-500 mt-2">
+                                                        Amount carried over from last month's budget
+                                                    </p>
+                                                </div>
+
+                                                <div>
+                                                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                                        Yearly Savings Target ($)
+                                                    </label>
+                                                    <input
+                                                        type="number"
+                                                        step="1000"
+                                                        value={yearlySavingsTarget}
+                                                        onChange={(e) => setYearlySavingsTarget(parseFloat(e.target.value) || 0)}
+                                                        className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none"
+                                                    />
+                                                    <p className="text-sm text-gray-500 mt-2">
+                                                        Set your target for total savings this year
+                                                    </p>
+                                                </div>
+
+                                                <div>
+                                                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                                        Yearly Investment Target ($)
+                                                    </label>
+                                                    <input
+                                                        type="number"
+                                                        step="1000"
+                                                        value={yearlyInvestmentTarget}
+                                                        onChange={(e) => setYearlyInvestmentTarget(parseFloat(e.target.value) || 0)}
+                                                        className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none"
+                                                    />
+                                                    <p className="text-sm text-gray-500 mt-2">
+                                                        Set your target for total investments this year
+                                                    </p>
+                                                </div>
+
+                                                <div className="bg-blue-50 border-2 border-blue-200 rounded-lg p-4 mt-6">
+                                                    <h3 className="font-semibold text-blue-800 mb-2">Current Settings</h3>
+                                                    <ul className="text-sm text-blue-700 space-y-1">
+                                                        <li>Monthly Expense Budget: ${monthlyBudget.toLocaleString()}</li>
+                                                        <li>Previous Month Rollover: ${previousMonthRollover.toLocaleString()}</li>
+                                                        <li>Adjusted Budget: ${(monthlyBudget + previousMonthRollover).toLocaleString()}</li>
+                                                        <li>Yearly Savings Target: ${yearlySavingsTarget.toLocaleString()}</li>
+                                                        <li>Yearly Investment Target: ${yearlyInvestmentTarget.toLocaleString()}</li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {/* Installments Management */}
+                                        <div className="bg-white rounded-xl border-2 border-gray-200 p-8">
+                                            <h2 className="text-2xl font-bold text-gray-800 mb-6">
+                                                Manage Installments ({installments.length}/10)
+                                            </h2>
+                                            
+                                            {/* Add New Installment Form */}
+                                            <div className="bg-gradient-to-br from-indigo-50 to-purple-50 p-6 rounded-lg mb-6">
+                                                <h3 className="font-bold text-gray-800 mb-4">Add New Installment</h3>
+                                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                                    <div>
+                                                        <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                                            Installment Name
+                                                        </label>
+                                                        <input
+                                                            type="text"
+                                                            value={newInstallment.name}
+                                                            onChange={(e) => setNewInstallment({ ...newInstallment, name: e.target.value })}
+                                                            placeholder="e.g., iPhone 15 Pro"
+                                                            className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-indigo-500 focus:outline-none"
+                                                        />
+                                                    </div>
+                                                    
+                                                    <div>
+                                                        <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                                            Total Amount ($)
+                                                        </label>
+                                                        <input
+                                                            type="number"
+                                                            step="0.01"
+                                                            value={newInstallment.totalAmount}
+                                                            onChange={(e) => setNewInstallment({ ...newInstallment, totalAmount: e.target.value })}
+                                                            placeholder="0.00"
+                                                            className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-indigo-500 focus:outline-none"
+                                                        />
+                                                    </div>
+                                                    
+                                                    <div>
+                                                        <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                                            Monthly Payment ($)
+                                                        </label>
+                                                        <input
+                                                            type="number"
+                                                            step="0.01"
+                                                            value={newInstallment.monthlyPayment}
+                                                            onChange={(e) => setNewInstallment({ ...newInstallment, monthlyPayment: e.target.value })}
+                                                            placeholder="0.00"
+                                                            className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-indigo-500 focus:outline-none"
+                                                        />
+                                                    </div>
+                                                    
+                                                    <div>
+                                                        <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                                            Start Date
+                                                        </label>
+                                                        <input
+                                                            type="date"
+                                                            value={newInstallment.startDate}
+                                                            onChange={(e) => setNewInstallment({ ...newInstallment, startDate: e.target.value })}
+                                                            className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-indigo-500 focus:outline-none"
+                                                        />
+                                                    </div>
+                                                    
+                                                    <div className="md:col-span-2">
+                                                        <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                                            End Date (Last Payment Month)
+                                                        </label>
+                                                        <input
+                                                            type="date"
+                                                            value={newInstallment.endDate}
+                                                            onChange={(e) => setNewInstallment({ ...newInstallment, endDate: e.target.value })}
+                                                            className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-indigo-500 focus:outline-none"
+                                                        />
+                                                    </div>
+                                                </div>
+                                                
+                                                <button
+                                                    onClick={addInstallment}
+                                                    disabled={installments.length >= 10}
+                                                    className={`w-full mt-4 font-bold py-4 rounded-lg transition-all shadow-lg ${
+                                                        installments.length >= 10
+                                                            ? 'bg-gray-400 text-gray-200 cursor-not-allowed'
+                                                            : 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white hover:from-indigo-700 hover:to-purple-700'
+                                                    }`}
+                                                >
+                                                    {installments.length >= 10 ? 'Maximum 10 Installments Reached' : 'Add Installment'}
+                                                </button>
+                                            </div>
+
+                                            {/* Current Installments List */}
+                                            {installments.length > 0 && (
+                                                <div>
+                                                    <h3 className="font-bold text-gray-800 mb-4">Current Installments</h3>
+                                                    <div className="space-y-3">
+                                                        {installments.map((installment, index) => (
+                                                            <div key={installment.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg border border-gray-200">
+                                                                <div className="flex-1">
+                                                                    <p className="font-semibold text-gray-800">{index + 1}. {installment.name}</p>
+                                                                    <p className="text-sm text-gray-600">
+                                                                        ${installment.monthlyPayment}/month • Total: ${installment.totalAmount} • 
+                                                                        Until {new Date(installment.endDate).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
+                                                                    </p>
+                                                                </div>
+                                                                <button
+                                                                    onClick={() => deleteInstallment(installment.id)}
+                                                                    className="ml-4 px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 font-semibold text-sm"
+                                                                >
+                                                                    Delete
+                                                                </button>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        ReactDOM.render(<FinanceTracker />, document.getElementById('root'));
+    </script>
+</body>
+</html>
